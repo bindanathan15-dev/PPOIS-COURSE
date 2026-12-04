@@ -1,0 +1,5 @@
+if(EXISTS "C:/Users/Machcreator/OneDrive/Desktop/PPOIS-COURSE/LAB1/build/SetTests[1]_tests.cmake")
+  include("C:/Users/Machcreator/OneDrive/Desktop/PPOIS-COURSE/LAB1/build/SetTests[1]_tests.cmake")
+else()
+  add_test(SetTests_NOT_BUILT SetTests_NOT_BUILT)
+endif()

@@ -1,0 +1,3 @@
+C:/Users/Machcreator/OneDrive/Desktop/PPOIS-COURSE/LAB1/build/_deps/googletest-subbuild/CMakeFiles/googletest-populate.dir
+C:/Users/Machcreator/OneDrive/Desktop/PPOIS-COURSE/LAB1/build/_deps/googletest-subbuild/CMakeFiles/ALL_BUILD.dir
+C:/Users/Machcreator/OneDrive/Desktop/PPOIS-COURSE/LAB1/build/_deps/googletest-subbuild/CMakeFiles/ZERO_CHECK.dir

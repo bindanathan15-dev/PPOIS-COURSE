@@ -1,0 +1,13 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup>
+    <CustomBuild Include="C:\Users\Machcreator\OneDrive\Desktop\PPOIS-COURSE\LAB1\build\CMakeFiles\40f91185a5574743ee6b8280fdf1f5ec\RUN_TESTS_force.rule">
+      <Filter>CMake Rules</Filter>
+    </CustomBuild>
+  </ItemGroup>
+  <ItemGroup>
+    <Filter Include="CMake Rules">
+      <UniqueIdentifier>{114280C5-53F9-3934-A21A-EA8B1E469272}</UniqueIdentifier>
+    </Filter>
+  </ItemGroup>
+</Project>
