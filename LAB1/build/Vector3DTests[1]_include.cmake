@@ -1,5 +1,0 @@
-if(EXISTS "C:/Users/Machcreator/OneDrive/Desktop/PPOIS-COURSE/LAB1/build/Vector3DTests[1]_tests.cmake")
-  include("C:/Users/Machcreator/OneDrive/Desktop/PPOIS-COURSE/LAB1/build/Vector3DTests[1]_tests.cmake")
-else()
-  add_test(Vector3DTests_NOT_BUILT Vector3DTests_NOT_BUILT)
-endif()
