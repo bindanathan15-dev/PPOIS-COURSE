@@ -23,7 +23,7 @@ jobs:
 
       - name: Build project and tests
         run: |
-          cmake -S "PPOIS LAB/LAB1" -B build
+          cmake -S "LAB1" -B build
           cmake --build build --parallel
 
       - name: Run GoogleTest
@@ -33,7 +33,7 @@ jobs:
       - name: Measure code coverage
         run: |
           gcovr \
-            --root "PPOIS LAB/LAB1" \
+            --root "LAB1" \
             --object-directory build \
             --filter '.*(VECTOR 3D|set)\.cpp$' \
             --print-summary \
@@ -95,11 +95,11 @@ jobs:
 
       - name: Generate Doxygen documentation
         run: |
-          cd "PPOIS LAB/LAB1"
+          cd "LAB1"
           doxygen Doxyfile
 
       - name: Upload documentation
         uses: actions/upload-artifact@v4
         with:
           name: Doxygen-Documentation
-          path: PPOIS LAB/LAB1/documentation/html/
+          path: LAB1/documentation/html/
