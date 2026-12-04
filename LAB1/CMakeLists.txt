@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.14)
+﻿cmake_minimum_required(VERSION 3.14)
 
 project(PPOIS_LAB1 LANGUAGES CXX)
 
@@ -8,13 +8,13 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 
 # Main laboratory application
 add_executable(lab1
-    main.cpp
-    set.cpp
-    "VECTOR 3D.cpp"
+    cli/main.cpp
+    src/set.cpp
+    "src/VECTOR 3D.cpp"
 )
 
 target_include_directories(lab1
-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 # Download GoogleTest
@@ -33,11 +33,11 @@ enable_testing()
 # Vector3D unit tests
 add_executable(Vector3DTests
     tests/Vector3DTests.cpp
-    "VECTOR 3D.cpp"
+    "src/VECTOR 3D.cpp"
 )
 
 target_include_directories(Vector3DTests
-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 target_link_libraries(Vector3DTests
@@ -47,11 +47,11 @@ target_link_libraries(Vector3DTests
 # Set unit tests
 add_executable(SetTests
     tests/setTests.cpp
-    set.cpp
+    src/set.cpp
 )
 
 target_include_directories(SetTests
-    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}
+    PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/include
 )
 
 target_link_libraries(SetTests
@@ -72,3 +72,4 @@ include(GoogleTest)
 
 gtest_discover_tests(Vector3DTests)
 gtest_discover_tests(SetTests)
+

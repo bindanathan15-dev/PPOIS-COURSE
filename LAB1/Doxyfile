@@ -1,10 +1,10 @@
-# Project information
+﻿# Project information
 PROJECT_NAME           = "PPOIS LAB 1 - Vector3D and Set"
 PROJECT_NUMBER         = 1.0
 PROJECT_BRIEF          = "C++ Object-Oriented Programming Laboratory"
 
 # Source code location
-INPUT                  = .
+INPUT = include src cli
 FILE_PATTERNS          = *.h *.cpp
 RECURSIVE              = NO
 
@@ -35,3 +35,4 @@ OUTPUT_LANGUAGE        = English
 
 # HTML settings
 HTML_OUTPUT            = html
+
