@@ -3,10 +3,11 @@ name: C++ Build, Tests, Coverage and Documentation
 on:
   push:
     branches:
-      - feature/lab1-vector-set
+      - master
+      - feature/*
   pull_request:
     branches:
-      - feature/lab1-vector-set
+      - master
 
 jobs:
   build:
@@ -21,21 +22,24 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y doxygen graphviz cmake g++ gcovr
 
-      - name: Build project and tests
+      - name: Build and Test LAB 1
         run: |
-          cmake -S "LAB1" -B build
-          cmake --build build --parallel
+          cmake -S "LAB1" -B build_lab1
+          cmake --build build_lab1 --parallel
+          ctest --test-dir build_lab1 --output-on-failure
 
-      - name: Run GoogleTest
+      - name: Build and Test LAB 2
         run: |
-          ctest --test-dir build --output-on-failure
+          cmake -S "LAB2" -B build_lab2
+          cmake --build build_lab2 --parallel
+          ctest --test-dir build_lab2 --output-on-failure
 
-      - name: Measure code coverage
+      - name: Measure LAB 2 code coverage
         run: |
           gcovr \
-            --root "LAB1" \
-            --object-directory build \
-            --filter '.*(VECTOR 3D|set)\.cpp$' \
+            --root "LAB2" \
+            --object-directory build_lab2 \
+            --filter '.*src/.*\.cpp$' \
             --print-summary \
             --json-summary coverage-summary.json \
             --html-details coverage.html
@@ -63,7 +67,7 @@ jobs:
           summary = f"""
           # {status}
 
-          # 🟩 LINE COVERAGE
+          # 🟩 LAB 2 LINE COVERAGE
 
           # {percent:.1f}%
 
@@ -87,7 +91,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Coverage-Report
+          name: Coverage-Report-LAB2
           path: |
             coverage*
             coverage-summary.json
@@ -95,11 +99,11 @@ jobs:
 
       - name: Generate Doxygen documentation
         run: |
-          cd "LAB1"
+          cd "LAB2"
           doxygen Doxyfile
 
       - name: Upload documentation
         uses: actions/upload-artifact@v4
         with:
-          name: Doxygen-Documentation
-          path: LAB1/documentation/html/
+          name: Doxygen-Documentation-LAB2
+          path: LAB2/documentation/html/
