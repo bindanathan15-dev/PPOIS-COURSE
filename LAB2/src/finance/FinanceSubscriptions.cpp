@@ -1,7 +1,3 @@
-﻿/**
- * @file FinanceSubscriptions.cpp
- * @brief Implementation of financial, billing, and subscription classes.
- */
 #include "finance/FinanceSubscriptions.h"
 #include "core/Constants.h"
 #include "core/CorePeople.h"
@@ -11,7 +7,7 @@
 MembershipPlan::MembershipPlan(int planId, const std::string& planName, int durationDays, double basePrice)
     : planId(planId), planName(planName), durationDays(durationDays), basePrice(basePrice) {
     if (durationDays <= 0 || basePrice < 0.0) {
-        throw SportsClubException("Invalid membership plan duration or price.");
+        throw SportsClubException("Invalid membership plan parameters.");
     }
 }
 
@@ -35,22 +31,19 @@ double DiscountPolicy::applyPercentageDiscount(double amount, double discountPer
 }
 
 double DiscountPolicy::computeLoyaltyRebate(const LoyaltyAccount& loyalty) const {
-    if (!loyaltyStackable) {
-        return 0.0;
-    }
-    return loyalty.getPointsBalance() * SportsClubConstants::LOYALTY_POINT_VALUE;
+    return loyaltyStackable ? loyalty.getPointsBalance() * SportsClubConstants::LOYALTY_POINT_VALUE : 0.0;
 }
 
 PromoCode::PromoCode(const std::string& code, double discountPercent, int remainingUses)
     : code(code), discountPercent(discountPercent), remainingUses(remainingUses), active(true) {
-    if (code.empty()  discountPercent <= 0.0  discountPercent > SportsClubConstants::MAX_DISCOUNT_PERCENT) {
-        throw InvalidPromoCodeException("Invalid promo code configuration: " + code);
+    if (code.empty() || discountPercent <= 0.0 || discountPercent > SportsClubConstants::MAX_DISCOUNT_PERCENT) {
+        throw InvalidPromoCodeException("Invalid promo code configuration.");
     }
 }
 
 void PromoCode::redeem() {
     if (!active || remainingUses <= 0) {
-        throw InvalidPromoCodeException("Promo code is expired or exhausted: " + code);
+        throw InvalidPromoCodeException("Promo code exhausted or inactive.");
     }
     remainingUses--;
     if (remainingUses == 0) {
@@ -81,7 +74,7 @@ bool Subscription::isValidForEntry() const {
 
 void Subscription::freeze(int days) {
     if (days <= 0 || frozenDaysUsed + days > SportsClubConstants::MAX_FREEZE_DAYS) {
-        throw FrozenSubscriptionException("Freeze request exceeds maximum allowed days.");
+        throw FrozenSubscriptionException("Freeze duration exceeds policy limit.");
     }
     frozen = true;
     frozenDaysUsed += days;
@@ -113,7 +106,9 @@ void Invoice::markAsPaid() {
 }
 
 BankCard::BankCard(const std::string& cardNumber, const std::string& holderName, double availableLimit)
-    : cardNumber(cardNumber), holderName(holderName), availableLimit(availableLimit), blocked(false) {}void BankCard::authorizeCharge(double amount) {
+    : cardNumber(cardNumber), holderName(holderName), availableLimit(availableLimit), blocked(false) {}
+
+void BankCard::authorizeCharge(double amount) {
     if (blocked) {
         throw UnauthorizedAccessException("Bank card is blocked.");
     }
@@ -132,7 +127,7 @@ CashRegister::CashRegister(int registerId, double openingFloat)
 
 void CashRegister::recordIncomingFunds(double amount) {
     if (amount <= 0.0) {
-        throw InsufficientFundsException("Incoming payment must be positive.");
+        throw InsufficientFundsException("Incoming amount must be positive.");
     }
     currentBalance += amount;
     transactionsCount++;
@@ -181,8 +176,7 @@ SalarySlip::SalarySlip(int slipId, int staffId, double baseSalary, double bonusA
     : slipId(slipId), staffId(staffId), baseSalary(baseSalary), bonusAmount(bonusAmount) {}
 
 double SalarySlip::calculateNetSalary(double taxRate) const {
-    double gross = baseSalary + bonusAmount;
-    return gross * (1.0 - taxRate);
+    return (baseSalary + bonusAmount) * (1.0 - taxRate);
 }
 
 void SalarySlip::addBonus(double extraBonus) {
@@ -196,7 +190,7 @@ ClubBudget::ClubBudget(int fiscalYear, double initialFunds, double reserveFloor)
 
 void ClubBudget::allocateExpense(double amount) {
     if (totalFunds - amount < reserveFloor) {
-        throw InsufficientFundsException("Expense violates minimum club reserve floor.");
+        throw InsufficientFundsException("Expense violates club reserve floor.");
     }
     totalFunds -= amount;
     totalExpenses += amount;
