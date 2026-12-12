@@ -1,7 +1,3 @@
-﻿/**
- * @file TrainingSchedule.cpp
- * @brief Implementation of workout sessions, plans, schedules, and booking classes.
- */
 #include "training/TrainingSchedule.h"
 #include "core/Constants.h"
 #include "core/CorePeople.h"
@@ -110,10 +106,12 @@ void PersonalSession::settleSessionPayment(ClubMember& member) {
 
 TimeSlot::TimeSlot(int slotId, int startHour, int endHour)
     : slotId(slotId), startHour(startHour), endHour(endHour) {
-    if (startHour < 0  endHour > 24  startHour >= endHour) {
+    if (startHour < 0 || endHour > 24 || startHour >= endHour) {
         throw ScheduleConflictException("Invalid time slot interval.");
     }
-}bool TimeSlot::overlapsWith(const TimeSlot& other) const {
+}
+
+bool TimeSlot::overlapsWith(const TimeSlot& other) const {
     return startHour < other.endHour && other.startHour < endHour;
 }
 
@@ -164,5 +162,3 @@ AttendanceRecord::AttendanceRecord(int recordId, int memberId, int sessionId)
 void AttendanceRecord::rewardAttendance(LoyaltyAccount& loyalty) const {
     loyalty.earnPoints(SportsClubConstants::POINTS_PER_VISIT);
 }
-
-
