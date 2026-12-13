@@ -1,5 +1,6 @@
 #include "operations/OperationsSecurity.h"
 #include "core/Constants.h"
+#include "core/CorePeople.h"
 #include "exceptions/BankingException.h"
 #include "accounts/AccountsTransactions.h"
 

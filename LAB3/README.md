@@ -4,10 +4,10 @@
 Object-oriented C++17 model of a commercial banking and financial services system (**Банковская система**), organized into modular headers (`include/`), implementations (`src/`), CLI application (`cli/`), and automated unit tests (`tests/`).
 
 ## Quantitative Summary
-- **Classes:** 54
-- **Fields:** 188
-- **Substantive Behaviors (Methods):** 142
-- **Associations:** 48
+- **Classes:** 52
+- **Fields:** 208
+- **Substantive Behaviors (Methods):** 159
+- **Associations:** 56
 - **Custom Exception Classes:** 13
 
 ## Classes Specification
@@ -58,6 +58,14 @@ Object-oriented C++17 model of a commercial banking and financial services syste
 | `AccountStatement` | 5 | 2 | `BankAccount` |
 | `NotificationGateway` | 2 | 2 | `BankClient` |
 | `CentralBankSystem` | 3 | 3 | `BankBranch` |
+| `AtmMaintenanceTicket` | 4 | 3 | `BranchBudget`, `AtmMachine` |
+| `ExchangeDesk` | 4 | 2 | `BankBranch` |
+| `ComplianceChecklist` | 4 | 2 | `BankClient` |
+| `RiskAssessmentModel` | 3 | 2 | `CreditProfile` |
+| `InterbankClearingHouse` | 3 | 2 | `CentralBankSystem` |
+| `ClientFeedbackTicket` | 4 | 2 | `BankClient` |
+| `BranchSchedule` | 4 | 2 | `BankBranch` |
+| `LoanCollateralRegistry` | 3 | 2 | `CollateralAsset` |
 
 ## Custom Exceptions (13)
 1. `BankingException` (base exception inheriting from `std::runtime_error`)

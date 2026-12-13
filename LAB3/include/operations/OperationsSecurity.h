@@ -6,6 +6,7 @@
 
 class BankAccount;
 class BankCard;
+class BankClient;
 
 class BankBranch {
 private:
@@ -156,6 +157,100 @@ public:
     void updateRefinancingRate(double newRate);
     void registerBranch();
     double calculateInterbankFee(double transferAmount) const;
+};
+
+class AtmMaintenanceTicket {
+private:
+    int ticketId;
+    int targetAtmId;
+    double repairCost;
+    bool completed;
+public:
+    AtmMaintenanceTicket(int ticketId, int targetAtmId, double repairCost);
+    bool isCompleted() const { return completed; }
+    void completeRepair(BranchBudget& budget, AtmMachine& atm);
+    void addComponentCost(double extraCost);
+};
+
+class ExchangeDesk {
+private:
+    int deskId;
+    std::string branchCode;
+    double cashPoolUsd;
+    int exchangesCount;
+public:
+    ExchangeDesk(int deskId, const std::string& branchCode, double initialCashPool);
+    double exchangeToLocal(double usdAmount, double rate);
+    void replenishUsdPool(double amount);
+};
+
+class ComplianceChecklist {
+private:
+    int checklistId;
+    bool kycChecked;
+    bool amlChecked;
+    bool taxChecked;
+public:
+    explicit ComplianceChecklist(int checklistId);
+    void verifyAll(const BankClient& client);
+    bool isFullyPassed() const;
+};
+
+class RiskAssessmentModel {
+private:
+    std::string modelVersion;
+    double baseRiskWeight;
+    int evaluationsRun;
+public:
+    RiskAssessmentModel(const std::string& modelVersion, double baseRiskWeight);
+    double computeClientRiskScore(double debtRatio, bool hasAlerts);
+    bool isHighRiskProfile(double riskScore) const;
+};
+
+class InterbankClearingHouse {
+private:
+    std::string clearingCode;
+    double pendingVolume;
+    int settledBatches;
+public:
+    explicit InterbankClearingHouse(const std::string& clearingCode);
+    void submitTransfer(double amount);
+    double settleDailyBatch(CentralBankSystem& centralBank);
+};
+
+class ClientFeedbackTicket {
+private:
+    int feedbackId;
+    int clientId;
+    int satisfactionScore;
+    bool closed;
+public:
+    ClientFeedbackTicket(int feedbackId, int clientId, int satisfactionScore);
+    bool isPositive() const;
+    void closeTicket();
+};
+
+class BranchSchedule {
+private:
+    std::string branchCode;
+    int openHour;
+    int closeHour;
+    bool weekendOpen;
+public:
+    BranchSchedule(const std::string& branchCode, int openHour, int closeHour, bool weekendOpen);
+    bool isOpenAtHour(int hour, bool isWeekend) const;
+    void extendEveningHours(int extraHours);
+};
+
+class LoanCollateralRegistry {
+private:
+    int registryId;
+    int registeredItemsCount;
+    double totalPledgedValuation;
+public:
+    explicit LoanCollateralRegistry(int registryId);
+    void registerValuation(double assetValue);
+    double calculateAverageValuation() const;
 };
 
 #endif
