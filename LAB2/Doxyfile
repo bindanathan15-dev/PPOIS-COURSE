@@ -1,0 +1,8 @@
+﻿PROJECT_NAME           = "Sports Club Management System (Lab 2)"
+OUTPUT_DIRECTORY       = documentation
+INPUT                  = include src cli
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+WARN_IF_UNDOCUMENTED   = YES
