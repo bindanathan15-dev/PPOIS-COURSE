@@ -28,17 +28,25 @@ jobs:
           cmake --build build_lab1 --parallel
           ctest --test-dir build_lab1 --output-on-failure
 
-      - name: Build and Test LAB 2
+      - name: Build and Test LAB 2 (if present)
         run: |
-          cmake -S "LAB2" -B build_lab2
-          cmake --build build_lab2 --parallel
-          ctest --test-dir build_lab2 --output-on-failure
+          if [ -f "LAB2/CMakeLists.txt" ]; then
+            cmake -S "LAB2" -B build_lab2
+            cmake --build build_lab2 --parallel
+            ctest --test-dir build_lab2 --output-on-failure
+          fi
 
-      - name: Measure LAB 2 code coverage
+      - name: Build and Test LAB 3
+        run: |
+          cmake -S "LAB3" -B build_lab3
+          cmake --build build_lab3 --parallel
+          ctest --test-dir build_lab3 --output-on-failure
+
+      - name: Measure LAB 3 code coverage
         run: |
           gcovr \
-            --root "LAB2" \
-            --object-directory build_lab2 \
+            --root "LAB3" \
+            --object-directory build_lab3 \
             --filter '.*src/.*\.cpp$' \
             --print-summary \
             --json-summary coverage-summary.json \
@@ -67,7 +75,7 @@ jobs:
           summary = f"""
           # {status}
 
-          # 🟩 LAB 2 LINE COVERAGE
+          # 🟩 LAB 3 LINE COVERAGE
 
           # {percent:.1f}%
 
@@ -91,7 +99,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: Coverage-Report-LAB2
+          name: Coverage-Report-LAB3
           path: |
             coverage*
             coverage-summary.json
@@ -99,11 +107,11 @@ jobs:
 
       - name: Generate Doxygen documentation
         run: |
-          cd "LAB2"
+          cd "LAB3"
           doxygen Doxyfile
 
       - name: Upload documentation
         uses: actions/upload-artifact@v4
         with:
-          name: Doxygen-Documentation-LAB2
-          path: LAB2/documentation/html/
+          name: Doxygen-Documentation-LAB3
+          path: LAB3/documentation/html/
