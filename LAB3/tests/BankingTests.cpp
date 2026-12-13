@@ -133,9 +133,10 @@ TEST(AccountsTransactionsTest, AccountsCardsAndTransfers) {
     EXPECT_THROW(chk.withdraw(50.0), AccountFrozenException);
     chk.unfreezeAccount();
 
-    SavingsAccount sav(2, "BY86AKBB10100000000010000002", 1, 1200.0, "USD", 6.0, 1);
+    SavingsAccount sav(2, "BY86AKBB10100000000010000002", 1, 1200.0, "USD", 6.0, 2);
     EXPECT_DOUBLE_EQ(sav.accrueMonthlyInterest(), 6.0);
     sav.withdraw(100.0);
+    sav.withdraw(50.0);
     EXPECT_THROW(sav.withdraw(50.0), DailyLimitExceededException);
     sav.resetMonthlyWithdrawals();
 
@@ -190,7 +191,7 @@ TEST(LoansInvestmentsTest, LoansMortgagesAndPortfolios) {
     EXPECT_THROW(asset.pledgeAsset(), UnauthorizedOperationException);
     asset.releaseAsset();
 
-    BankAccount acc(1, "BY86AKBB10100000000010000001", 1, 10000.0, "USD");
+    BankAccount acc(1, "BY86AKBB10100000000010000001", 1, 20000.0, "USD");
     MortgageLoan mortgage(1, 1, 100000.0, 10000.0, 5.0, 120, "Minsk, Nezavisimosti 10");
     EXPECT_DOUBLE_EQ(mortgage.calculateLoanToValueRatio(), 90.0);
     EXPECT_TRUE(mortgage.requiresMortgageInsurance());
