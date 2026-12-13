@@ -265,3 +265,52 @@ cb.updateRefinancingRate(9.0);
 cb.registerBranch();
 EXPECT_DOUBLE_EQ(cb.calculateInterbankFee(1000.0), 3.5);
 }
+TEST(OperationsSecurityTest, ExtendedBankOperations) {
+    BranchBudget budget("BR01", 5000.0);
+    AtmMachine atm(2, "Airport", 1000.0);
+    atm.setOnlineStatus(false);
+    AtmMaintenanceTicket ticket(1, 2, 300.0);
+    ticket.addComponentCost(50.0);
+    ticket.completeRepair(budget, atm);
+    EXPECT_TRUE(ticket.isCompleted());
+    EXPECT_TRUE(atm.isOnline());
+
+    ExchangeDesk desk(1, "BR01", 2000.0);
+    EXPECT_DOUBLE_EQ(desk.exchangeToLocal(100.0, 3.2), 320.0);
+    desk.replenishUsdPool(500.0);
+    EXPECT_THROW(desk.exchangeToLocal(5000.0, 3.2), InsufficientFundsException);
+
+    BankClient client(10, "Olga", 29, "123", "MP777", 10000.0);
+    ComplianceChecklist check(1);
+    EXPECT_THROW(check.verifyAll(client), UnauthorizedOperationException);
+    client.verifyKyc();
+    check.verifyAll(client);
+    EXPECT_TRUE(check.isFullyPassed());
+
+    RiskAssessmentModel model("v2.1", 1.5);
+    double score = model.computeClientRiskScore(0.30, true);
+    EXPECT_TRUE(model.isHighRiskProfile(score));
+
+    CentralBankSystem cb("NBRB", 9.5);
+    InterbankClearingHouse clearing("CLR-BY");
+    clearing.submitTransfer(1000.0);
+    EXPECT_GT(clearing.settleDailyBatch(cb), 990.0);
+    EXPECT_THROW(clearing.submitTransfer(-10.0), BankingException);
+
+    ClientFeedbackTicket fb(1, 10, 5);
+    EXPECT_TRUE(fb.isPositive());
+    fb.closeTicket();
+    EXPECT_THROW(ClientFeedbackTicket(2, 10, 9), BankingException);
+
+    BranchSchedule sched("BR01", 9, 18, false);
+    EXPECT_TRUE(sched.isOpenAtHour(12, false));
+    EXPECT_FALSE(sched.isOpenAtHour(12, true));
+    sched.extendEveningHours(2);
+    EXPECT_TRUE(sched.isOpenAtHour(19, false));
+
+    LoanCollateralRegistry reg(1);
+    EXPECT_DOUBLE_EQ(reg.calculateAverageValuation(), 0.0);
+    reg.registerValuation(100000.0);
+    reg.registerValuation(200000.0);
+    EXPECT_DOUBLE_EQ(reg.calculateAverageValuation(), 150000.0);
+}
