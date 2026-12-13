@@ -252,5 +252,28 @@ public:
     void registerValuation(double assetValue);
     double calculateAverageValuation() const;
 };
+class BranchSchedule {
+private:
+    std::string branchCode;
+    int openHour;
+    int closeHour;
+    bool weekendOpen;
+public:
+    BranchSchedule(const std::string& branchCode, int openHour, int closeHour, bool weekendOpen);
+    bool isOpenAtHour(int hour, bool isWeekend) const;
+    void extendEveningHours(int extraHours);
+};
+
+class LoanCollateralRegistry {
+private:
+    int registryId;
+    int registeredItemsCount;
+    double totalPledgedValuation;
+public:
+    explicit LoanCollateralRegistry(int registryId);
+    void registerValuation(double assetValue);
+    double calculateAverageValuation() const;
+};
+
 
 #endif
