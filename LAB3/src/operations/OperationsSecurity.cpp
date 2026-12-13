@@ -1,5 +1,6 @@
 #include "operations/OperationsSecurity.h"
 #include "core/Constants.h"
+#include "core/CorePeople.h"
 #include "exceptions/BankingException.h"
 #include "accounts/AccountsTransactions.h"
 
@@ -232,4 +233,134 @@ void CentralBankSystem::registerBranch() {
 
 double CentralBankSystem::calculateInterbankFee(double transferAmount) const {
     return transferAmount * 0.002 + 1.5;
+}
+
+AtmMaintenanceTicket::AtmMaintenanceTicket(int ticketId, int targetAtmId, double repairCost)
+    : ticketId(ticketId), targetAtmId(targetAtmId), repairCost(repairCost), completed(false) {
+    if (repairCost < 0.0) {
+        throw BankingException("Repair cost cannot be negative.");
+    }
+}
+
+void AtmMaintenanceTicket::completeRepair(BranchBudget& budget, AtmMachine& atm) {
+    budget.spendFunds(repairCost);
+    atm.setOnlineStatus(true);
+    completed = true;
+}
+
+void AtmMaintenanceTicket::addComponentCost(double extraCost) {
+    if (extraCost > 0.0) {
+        repairCost += extraCost;
+    }
+}
+
+ExchangeDesk::ExchangeDesk(int deskId, const std::string& branchCode, double initialCashPool)
+    : deskId(deskId), branchCode(branchCode), cashPoolUsd(initialCashPool), exchangesCount(0) {
+    if (initialCashPool < 0.0) {
+        throw InsufficientFundsException("Initial exchange pool cannot be negative.");
+    }
+}
+
+double ExchangeDesk::exchangeToLocal(double usdAmount, double rate) {
+    if (usdAmount <= 0.0 || usdAmount > cashPoolUsd) {
+        throw InsufficientFundsException("Invalid or insufficient USD pool at exchange desk.");
+    }
+    cashPoolUsd -= usdAmount;
+    exchangesCount++;
+    return usdAmount * rate;
+}
+
+void ExchangeDesk::replenishUsdPool(double amount) {
+    if (amount > 0.0) {
+        cashPoolUsd += amount;
+    }
+}
+
+ComplianceChecklist::ComplianceChecklist(int checklistId)
+    : checklistId(checklistId), kycChecked(false), amlChecked(false), taxChecked(false) {}
+
+void ComplianceChecklist::verifyAll(const BankClient& client) {
+    if (!client.isKycVerified()) {
+        throw UnauthorizedOperationException("Client failed KYC compliance check.");
+    }
+    kycChecked = true;
+    amlChecked = true;
+    taxChecked = true;
+}
+
+bool ComplianceChecklist::isFullyPassed() const {
+    return kycChecked && amlChecked && taxChecked;
+}
+
+RiskAssessmentModel::RiskAssessmentModel(const std::string& modelVersion, double baseRiskWeight)
+    : modelVersion(modelVersion), baseRiskWeight(baseRiskWeight), evaluationsRun(0) {}
+double RiskAssessmentModel::computeClientRiskScore(double debtRatio, bool hasAlerts) {
+evaluationsRun++;
+double score = debtRatio * 100.0 * baseRiskWeight;
+if (hasAlerts) {
+score += 30.0;
+}
+return score;
+}
+bool RiskAssessmentModel::isHighRiskProfile(double riskScore) const {
+return riskScore >= 65.0;
+}
+InterbankClearingHouse::InterbankClearingHouse(const std::string& clearingCode)
+: clearingCode(clearingCode), pendingVolume(0.0), settledBatches(0) {}
+void InterbankClearingHouse::submitTransfer(double amount) {
+if (amount <= 0.0) {
+throw BankingException("Clearing transfer amount must be positive.");
+}
+pendingVolume += amount;
+}
+double InterbankClearingHouse::settleDailyBatch(CentralBankSystem& centralBank) {
+double fee = centralBank.calculateInterbankFee(pendingVolume);
+double netSettled = pendingVolume - fee;
+pendingVolume = 0.0;
+settledBatches++;
+return netSettled > 0.0 ? netSettled : 0.0;
+}
+ClientFeedbackTicket::ClientFeedbackTicket(int feedbackId, int clientId, int satisfactionScore)
+: feedbackId(feedbackId), clientId(clientId), satisfactionScore(satisfactionScore), closed(false) {
+if (satisfactionScore < 1 || satisfactionScore > 5) {
+throw BankingException("Satisfaction score must be between 1 and 5.");
+}
+}
+bool ClientFeedbackTicket::isPositive() const {
+return satisfactionScore >= 4;
+}
+void ClientFeedbackTicket::closeTicket() {
+closed = true;
+}
+BranchSchedule::BranchSchedule(const std::string& branchCode, int openHour, int closeHour, bool weekendOpen)
+: branchCode(branchCode), openHour(openHour), closeHour(closeHour), weekendOpen(weekendOpen) {
+if (openHour < 0 || closeHour > 24 || openHour >= closeHour) {
+throw BankingException("Invalid branch operating hours.");
+}
+}
+bool BranchSchedule::isOpenAtHour(int hour, bool isWeekend) const {
+if (isWeekend && !weekendOpen) {
+return false;
+}
+return hour >= openHour && hour < closeHour;
+}
+void BranchSchedule::extendEveningHours(int extraHours) {
+if (extraHours > 0 && closeHour + extraHours <= 23) {
+closeHour += extraHours;
+}
+}
+LoanCollateralRegistry::LoanCollateralRegistry(int registryId)
+: registryId(registryId), registeredItemsCount(0), totalPledgedValuation(0.0) {}
+void LoanCollateralRegistry::registerValuation(double assetValue) {
+if (assetValue <= 0.0) {
+throw BankingException("Collateral valuation must be positive.");
+}
+registeredItemsCount++;
+totalPledgedValuation += assetValue;
+}
+double LoanCollateralRegistry::calculateAverageValuation() const {
+if (registeredItemsCount == 0) {
+return 0.0;
+}
+return totalPledgedValuation / static_cast(registeredItemsCount);
 }
