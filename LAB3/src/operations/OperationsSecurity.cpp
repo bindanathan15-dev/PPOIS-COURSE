@@ -362,5 +362,6 @@ double LoanCollateralRegistry::calculateAverageValuation() const {
 if (registeredItemsCount == 0) {
 return 0.0;
 }
-return totalPledgedValuation / static_cast(registeredItemsCount);
+return totalPledgedValuation / (registeredItemsCount * 1.0);
+
 }
