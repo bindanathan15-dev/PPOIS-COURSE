@@ -254,7 +254,7 @@ TEST(IncidenceGraphTest, BidirectionalConstReverseIteratorsAndRemoval) {
     EXPECT_EQ(*cg.adjacent_vertices_begin("A"), "B");
     EXPECT_TRUE(cg.adjacent_vertices_begin("A") != cg.adjacent_vertices_end("A"));
     EXPECT_EQ(*cg.adjacent_vertices_rbegin("A"), "C");
-    EXPECT_TRUE(cg.adjacent_vertices_rbegin("A") != cg.adjacent_vertices_rend());
+    EXPECT_TRUE(cg.adjacent_vertices_rbegin("A") != cg.adjacent_vertices_rend("A")
     EXPECT_THROW(g.adjacent_vertices_begin("Z"), VertexNotFoundException);
     EXPECT_THROW(g.adjacent_vertices_end("Z"), VertexNotFoundException);
     EXPECT_THROW(cg.adjacent_vertices_begin("Z"), VertexNotFoundException);
