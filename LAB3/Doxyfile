@@ -1,0 +1,8 @@
+PROJECT_NAME           = "Banking System Management (PPOIS Lab 3)"
+OUTPUT_DIRECTORY       = documentation
+INPUT                  = include src cli
+RECURSIVE              = YES
+EXTRACT_ALL            = YES
+GENERATE_HTML          = YES
+GENERATE_LATEX         = NO
+QUIET                  = YES
