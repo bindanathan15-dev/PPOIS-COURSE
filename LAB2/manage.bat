@@ -1,10 +1,12 @@
 @echo off
-set "PATH=C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\doxygen\bin;%PATH%"
+setlocal enabledelayedexpansion
+set "PATH=C:\Program Files\Microsoft Visual Studio\2022\Community\Common7\IDE\CommonExtensions\Microsoft\CMake\CMake\bin;C:\Program Files\doxygen\bin;C:\Program Files\OpenCppCoverage;%PATH%"
 cd /d "%~dp0"
 
 if "%1"=="run" goto :run
 if "%1"=="test" goto :test
 if "%1"=="docs" goto :docs
+if "%1"=="coverage" goto :coverage
 
 :menu
 echo.
@@ -12,26 +14,28 @@ echo === LAB 2 SPORTS CLUB MANAGEMENT ===
 echo 1. Run Sports Club CLI
 echo 2. Run Unit Tests
 echo 3. Generate Doxygen Docs
+echo 4. Run Code Coverage
 echo 0. Exit
-set /p choice="Select an option (0-3): "
+set /p choice="Select an option (0-4): "
 if "%choice%"=="1" goto :run
 if "%choice%"=="2" goto :test
 if "%choice%"=="3" goto :docs
+if "%choice%"=="4" goto :coverage
 exit /b 0
 
 :run
 if not exist "C:\Temp\PPOIS_LAB2_build" mkdir "C:\Temp\PPOIS_LAB2_build"
 cd /d "C:\Temp\PPOIS_LAB2_build"
-cmake "%~dp0" > nul
-cmake --build . > nul
+cmake -Wno-dev "%~dp0" > nul
+cmake --build . --config Debug > nul
 if exist Debug\SportsClubCLI.exe ( Debug\SportsClubCLI.exe ) else ( SportsClubCLI.exe )
 goto :done
 
 :test
 if not exist "C:\Temp\PPOIS_LAB2_build" mkdir "C:\Temp\PPOIS_LAB2_build"
 cd /d "C:\Temp\PPOIS_LAB2_build"
-cmake "%~dp0" > nul
-cmake --build . > nul
+cmake -Wno-dev "%~dp0" > nul
+cmake --build . --config Debug > nul
 ctest -C Debug --output-on-failure
 goto :done
 
@@ -39,6 +43,16 @@ goto :done
 cd /d "%~dp0"
 doxygen Doxyfile
 if exist documentation\html\index.html start "" "documentation\html\index.html"
+goto :done
+
+:coverage
+if not exist "C:\Temp\PPOIS_LAB2_build" mkdir "C:\Temp\PPOIS_LAB2_build"
+cd /d "C:\Temp\PPOIS_LAB2_build"
+cmake -Wno-dev "%~dp0" > nul
+cmake --build . --config Debug > nul
+if exist coverage_report rmdir /s /q coverage_report
+OpenCppCoverage.exe --sources="%~dp0src" --sources="%~dp0include" --export_type=html:coverage_report -- Debug\SportsClubTests.exe
+if exist coverage_report\index.html start "" "coverage_report\index.html"
 goto :done
 
 :done
