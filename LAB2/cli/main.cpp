@@ -1,7 +1,5 @@
-﻿/**
- * @file main.cpp
- * @brief Interactive Console Interface (CLI) demonstrating the Sports Club domain model.
- */
+﻿#include <algorithm>
+#include <cctype>
 #include <iostream>
 #include <limits>
 #include <string>
@@ -14,30 +12,72 @@
 #include "services/ServicesAnalytics.h"
 #include "training/TrainingSchedule.h"
 
-/**
- * @brief Safely reads an integer menu choice from standard input.
- * @return Valid integer entered by the user.
- */
-int readMenuChoice() {
-    int choice = 0;
-    while (!(std::cin >> choice)) {
+int readIntInput() {
+    int value = 0;
+    while (!(std::cin >> value)) {
         std::cin.clear();
         std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-        std::cout << "Invalid input. Please enter a number: ";
+        std::cout << "Invalid input. Please enter a valid number: ";
     }
     std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
-    return choice;
+    return value;
 }
 
-/**
- * @brief Displays the interactive console menu options.
- */
-void printMainMenu() {
+double readDoubleInput() {
+    double value = 0.0;
+    while (!(std::cin >> value)) {
+        std::cin.clear();
+        std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+        std::cout << "Invalid amount. Please enter a valid number: ";
+    }
+    std::cin.ignore(std::numeric_limits<std::streamsize>::max(), '\n');
+    return value;
+}
+
+std::string readTextLine(const std::string& prompt) {
+    std::string text;
+    std::cout << prompt;
+    std::getline(std::cin, text);
+    while (text.empty()) {
+        std::cout << "Input cannot be empty. " << prompt;
+        std::getline(std::cin, text);
+    }
+    return text;
+}
+
+bool isDigitChar(unsigned char ch) {
+    return std::isdigit(ch) != 0;
+}
+
+bool isValidPhoneNumber(const std::string& phone) {
+    if (phone.size() < 11) {
+        return false;
+    }
+    if (phone.size() > 16) {
+        return false;
+    }
+    if (phone.front() != '+') {
+        return false;
+    }
+    return std::all_of(phone.begin() + 1, phone.end(), isDigitChar);
+}
+
+std::string readPhoneNumber() {
+    std::string phone = readTextLine("Enter client phone (e.g. +375291234567): ");
+    while (!isValidPhoneNumber(phone)) {
+        std::cout << "[ERROR] Invalid phone format. Must start with '+' followed by 10 to 15 digits.\n";
+        phone = readTextLine("Enter client phone (e.g. +375291234567): ");
+    }
+    return phone;
+}
+
+void printMainMenu(const std::string& activeMemberName, double walletBalance) {
     std::cout << "\n=============================================\n"
               << "   SPORTS CLUB MANAGEMENT SYSTEM (LAB 2)\n"
+              << "   Active Client: " << activeMemberName << " ($" << walletBalance << ")\n"
               << "=============================================\n"
-              << "1. Register Member & Purchase Subscription\n"
-              << "2. Check-In Member & Assign Locker\n"
+              << "1. Register New Client & Purchase Subscription\n"
+              << "2. Check-In Client & Assign Locker\n"
               << "3. Book Group Class & Personal Workout\n"
               << "4. Medical Examination & Tournament Entry\n"
               << "5. Generate Club Analytics & Budget Report\n"
@@ -56,47 +96,76 @@ int main() {
     Locker lockerA1(101, true);
     GroupClass crossfitClass(501, "Morning CrossFit", 60, 15, "Intermediate");
 
-    ClubMember member(1001, "Dmitry Petrov", 24, "+375290001122", "Standard", 200.0);
+    int nextMemberId = 1001;
+    std::string currentClientName = "Dmitry Petrov";
+    ClubMember member(nextMemberId, currentClientName, 24, "+375290001122", "Standard", 200.0);
     LoyaltyAccount loyalty(301, member.getId(), 50);
     MembershipPlan monthlyPlan(1, "Standard Monthly", 30, SportsClubConstants::BASE_MONTHLY_FEE);
     Subscription subscription(401, member.getId(), monthlyPlan);
-    HealthProfile healthProfile(601, member.getId(), 64.0);
-
-    bool running = true;
+    HealthProfile healthProfile(601, member.getId(), 64.0);bool running = true;
     while (running) {
-        printMainMenu();
-        int choice = readMenuChoice();
+        printMainMenu(currentClientName, member.getWalletBalance());
+        int choice = readIntInput();
         try {
             if (choice == 1) {
-                Invoice invoice(701, member.getId(), monthlyPlan.getBasePrice(), SportsClubConstants::DEFAULT_TAX_RATE);
-                Payment payment(801, 0.0, "Wallet");
-                payment.executeWalletPayment(member, invoice);
-                subscription.renew(monthlyPlan);
+                std::cout << "\n--- New Client Registration ---\n";
+                std::string fullName = readTextLine("Enter client full name: ");
+                std::cout << "Enter client age: ";
+                int age = readIntInput();
+                std::string phone = readPhoneNumber();
+                std::cout << "Enter initial wallet deposit ($): ";
+                double deposit = readDoubleInput();
+
+                nextMemberId++;
+                ClubMember newMember(nextMemberId, fullName, age, phone, "Standard", deposit);
+                LoyaltyAccount newLoyalty(300 + nextMemberId, newMember.getId(), 0);
+                Subscription newSub(400 + nextMemberId, newMember.getId(), monthlyPlan);
+                HealthProfile newHealth(600 + nextMemberId, newMember.getId(), 65.0);
+
+                Invoice invoice(700 + nextMemberId, newMember.getId(), monthlyPlan.getBasePrice(), SportsClubConstants::DEFAULT_TAX_RATE);
+                Payment payment(800 + nextMemberId, 0.0, "Wallet");
+                payment.executeWalletPayment(newMember, invoice);
+                newSub.renew(monthlyPlan);
                 club.registerMemberEnrollment();
                 budget.depositRevenue(invoice.calculateTotalWithTax());
-                std::cout << "[OK] Subscription renewed! Remaining wallet balance: $" << member.getWalletBalance() << "\n";
+
+                member = newMember;
+                loyalty = newLoyalty;
+                subscription = newSub;
+                healthProfile = newHealth;
+                currentClientName = fullName;
+
+                std::cout << "[OK] Client '" << currentClientName << "' (ID #" << member.getId()
+                          << ") registered & subscription activated! Remaining balance: $"
+                          << member.getWalletBalance() << "\n";
             } else if (choice == 2) {
                 receptionist.checkInMember(member, &loyalty);
                 receptionist.assignLockerToMember(lockerA1, member);
-                AccessCard card(901, member.getId(), "RFID-1001");
+                AccessCard card(900 + member.getId(), member.getId(), "RFID-" + std::to_string(member.getId()));
                 AccessTurnstile gate(1, "Main Entrance");
                 gate.scanAndGrantEntry(card, subscription);
-                std::cout << "[OK] Member checked in! Locker #101 assigned. Loyalty points: " << loyalty.getPointsBalance() << "\n";
-            } else if (choice == 3) {crossfitClass.enrollMember(member);
-                Booking booking(1101, member.getId(), 501);
+                std::cout << "[OK] " << currentClientName << " checked in! Locker #101 assigned. Loyalty points: "
+                          << loyalty.getPointsBalance() << "\n";
+            } else if (choice == 3) {
+                crossfitClass.enrollMember(member);
+                Booking booking(1100 + member.getId(), member.getId(), 501);
                 receptionist.confirmMemberBooking(booking);
-                WorkoutPlan plan = trainer.createCustomPlan(1201, "Hypertrophy & Core");
+                std::string goalName = readTextLine("Enter workout plan focus (e.g. Hypertrophy, Cardio): ");
+                WorkoutPlan plan = trainer.createCustomPlan(1200 + member.getId(), goalName);
                 plan.addExercise(Exercise(1, "Barbell Squat", 4, 10));
-                std::cout << "[OK] Enrolled in Group Class! Custom plan exercises: " << plan.getExerciseCount() << "\n";
+                std::cout << "[OK] " << currentClientName << " enrolled in Group Class! Custom plan '"
+                          << goalName << "' exercises: " << plan.getExerciseCount() << "\n";
             } else if (choice == 4) {
                 doctor.grantMedicalClearance(healthProfile);
-                DopingTest dopingTest(1301, member.getId(), true);
+                DopingTest dopingTest(1300 + member.getId(), member.getId(), true);
                 dopingTest.certifyResult();
-                Competition tournament(1401, "Minsk Open Boxing Cup", 16);
+                Competition tournament(1400 + member.getId(), "Minsk Open Boxing Cup", 16);
                 tournament.registerAthlete(member, healthProfile, dopingTest);
-                std::cout << "[OK] Medical clearance approved & athlete registered for tournament!\n";
+                std::cout << "[OK] Medical clearance approved & " << currentClientName
+                          << " registered for tournament!\n";
             } else if (choice == 5) {
-                FeedbackReview review(1501, member.getId(), 5);
+                std::cout << "Enter client satisfaction rating (1-5): ";int rating = readIntInput();
+                FeedbackReview review(1500 + member.getId(), member.getId(), rating);
                 analytics.recordReview(review);
                 std::cout << "[REPORT] Club: " << club.getClubName()
                           << " | Average Rating: " << analytics.computeAverageRating() << "/5"
